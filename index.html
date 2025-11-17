@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lua Editor</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    #editor {
+  background: #000 !important;
+}
+
+.ace_editor,
+.ace_scroller,
+.ace_content {
+  background: #000 !important;
+}
+
+.ace_gutter {
+  background: #3d3d3d !important;
+  color: #555 !important; /* gray numbers */
+}
+
+.ace_gutter-layer .ace_gutter-cell {
+  color: #555 !important;
+}
+
+    .ace_gutter {
+  background: #000 !important;
+  color: #000000 !important; /* light gray numbers */
+}
+
+.ace_gutter-layer .ace_gutter-cell {
+  color: #000000 !important;
+}
+
+    html,body { height:100%; margin:0; background:#000; }
+    #editor { height:100%; }
+  </style>
+</head>
+<body>
+
+<div id="editor">print("hello")</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.11.2/ace.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.11.2/ext-language_tools.min.js"></script>
+
+<script>
+  const editor = ace.edit("editor", {
+    mode: "ace/mode/lua",
+    theme: "ace/theme/monokai",
+    fontSize: 16,
+    enableBasicAutocompletion: true,
+    enableLiveAutocompletion: true,
+    enableSnippets: true,
+  });
+
+  const luaCompletions = [
+    "print","assert","collectgarbage","dofile","error","getmetatable","ipairs","load","loadfile",
+    "next","pairs","pcall","rawequal","rawget","rawlen","rawset","require","select","setmetatable",
+    "tonumber","tostring","type","xpcall",
+
+    "table.concat","table.insert","table.pack","table.remove","table.sort","table.unpack",
+    "string.byte","string.char","string.find","string.format","string.gmatch","string.gsub",
+    "string.len","string.lower","string.match","string.rep","string.reverse","string.sub","string.upper",
+
+    "math.abs","math.acos","math.asin","math.atan","math.atan2","math.ceil","math.cos","math.deg","math.exp",
+    "math.floor","math.fmod","math.huge","math.log","math.max","math.min","math.modf","math.pi","math.pow",
+    "math.rad","math.random","math.randomseed","math.sin","math.sqrt","math.tan",
+
+    "os.clock","os.date","os.difftime","os.execute","os.exit","os.getenv","os.remove","os.rename","os.time","os.tmpname",
+
+    "coroutine.create","coroutine.isyieldable","coroutine.resume","coroutine.running","coroutine.status","coroutine.wrap","coroutine.yield"
+  ];
+
+  const completions = luaCompletions.map(n => ({
+    caption: n,
+    value: n,
+    meta: "Lua",
+    score: 500
+  }));
+
+  const luaCompleter = {
+    getCompletions(editor, session, pos, prefix, callback) {
+      if (!prefix) return callback(null, completions);
+      const lower = prefix.toLowerCase();
+      callback(null, completions.filter(c => c.caption.toLowerCase().includes(lower)));
+    }
+  };
+
+  ace.require("ace/ext/language_tools").addCompleter(luaCompleter);
+
+  editor.commands.on("afterExec", e => {
+    if (e.command.name === "insertstring" && e.args === ".")
+      editor.execCommand("startAutocomplete");
+  });
+</script>
+
+</body>
+</html>
